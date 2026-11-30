@@ -6,11 +6,11 @@ namespace Msstc4Symfony\MetricsBundle\Test\Unit\Infrastructure\Messenger;
 
 use Msstc4Symfony\MetricsBundle\Infrastructure\Messenger\MessengerQueueDepthReader;
 use Msstc4Symfony\MetricsBundle\Test\Support\Messenger\CountableReceiver;
+use Msstc4Symfony\MetricsBundle\Test\Support\Messenger\UncountableReceiver;
 use PHPUnit\Framework\Attributes\RequiresMethod;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\DependencyInjection\ServiceLocator;
-use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 use Symfony\Component\Messenger\Transport\Receiver\MessageCountAwareInterface;
 
 #[RequiresMethod(MessageCountAwareInterface::class, 'getMessageCount')]
@@ -28,7 +28,7 @@ final class MessengerQueueDepthReaderTest extends TestCase
 
     public function testAReceiverThatCannotCountHasNoDepth(): void
     {
-        self::assertNull($this->reader()->messageCount('memory'));
+        self::assertNull($this->reader()->messageCount('uncountable'));
     }
 
     public function testFailuresReachTheCaller(): void
@@ -49,7 +49,7 @@ final class MessengerQueueDepthReaderTest extends TestCase
     {
         return new MessengerQueueDepthReader(new ServiceLocator([
             'countable' => static fn (): CountableReceiver => new CountableReceiver(4),
-            'memory' => static fn (): InMemoryTransport => new InMemoryTransport(),
+            'uncountable' => static fn (): UncountableReceiver => new UncountableReceiver(),
             'down' => static fn (): CountableReceiver => new CountableReceiver(null),
             'broken' => static fn (): never => throw new RuntimeException('DSN rejected'),
         ]));

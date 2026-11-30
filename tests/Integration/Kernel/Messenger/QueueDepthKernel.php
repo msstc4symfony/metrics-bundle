@@ -7,6 +7,7 @@ namespace Msstc4Symfony\MetricsBundle\Test\Integration\Kernel\Messenger;
 use Msstc4Symfony\MetricsBundle\MetricsBundle;
 use Msstc4Symfony\MetricsBundle\Test\Integration\Kernel\TestKernel;
 use Msstc4Symfony\MetricsBundle\Test\Support\Messenger\CountableReceiver;
+use Msstc4Symfony\MetricsBundle\Test\Support\Messenger\UncountableReceiver;
 use Override;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
@@ -16,7 +17,7 @@ use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
 /**
- * Messenger with an in-memory transport (cannot count its messages) and a countable receiver, with
+ * Messenger with a receiver that cannot count its messages and a countable one, with
  * msstc4symfony_metrics.messenger.queue_depth configured as given.
  *
  * @phpstan-type QueueDepthConfigShape array{enabled?: bool, transports?: list<string>, period?: string}
@@ -25,7 +26,7 @@ final class QueueDepthKernel extends Kernel
 {
     use MicroKernelTrait;
 
-    public const IN_MEMORY_TRANSPORT = 'async';
+    public const UNCOUNTABLE_TRANSPORT = 'async';
 
     public const COUNTABLE_TRANSPORT = 'countable';
 
@@ -67,7 +68,7 @@ final class QueueDepthKernel extends Kernel
             'test' => true,
             'router' => ['utf8' => true],
             'php_errors' => ['log' => false],
-            'messenger' => ['transports' => [self::IN_MEMORY_TRANSPORT => 'in-memory://']],
+            'messenger' => ['enabled' => true],
             // As doc/cache.yaml advises: the pool also gets the named autowiring alias CacheInterface $metricsCache.
             'cache' => ['pools' => $this->metricsPool ? ['metrics.cache' => ['adapter' => 'cache.adapter.array']] : []],
         ]);
@@ -77,6 +78,7 @@ final class QueueDepthKernel extends Kernel
         $services = $container->services();
         $services->instanceof(CountableReceiver::class)->tag('messenger.receiver', ['alias' => self::COUNTABLE_TRANSPORT]);
         $services->set(self::COUNTABLE_RECEIVER, CountableReceiver::class)->args([5])->public();
+        $services->set('test.uncountable_receiver', UncountableReceiver::class)->tag('messenger.receiver', ['alias' => self::UNCOUNTABLE_TRANSPORT]);
     }
 
     protected function configureRoutes(RoutingConfigurator $routes): void

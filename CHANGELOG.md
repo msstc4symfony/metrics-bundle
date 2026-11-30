@@ -6,6 +6,13 @@ All notable changes to this bundle are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.3.3] - 2026-11-30
+
+### Fixed
+
+- Symfony 8.2: the counting cache pool decorators pass the shutdown flag of `reset(true)` on to the pool they decorate
+  (as `TraceableAdapter` does), so a Redis pool still closes its connection when the kernel shuts down.
+
 ## [2.3.2] - 2026-11-27
 
 ### Fixed
@@ -289,7 +296,8 @@ First release of `msstc4symfony/metrics-bundle` (namespace `Msstc4Symfony\Metric
 - Optional: Doctrine DBAL / DoctrineBundle, `mongodb/mongodb`, `ruflin/elastica` ^7.3|^8.0, Symfony
   HttpClient, Messenger, APCu.
 
-[Unreleased]: https://github.com/msstc4symfony/metrics-bundle/compare/v2.3.2...HEAD
+[Unreleased]: https://github.com/msstc4symfony/metrics-bundle/compare/v2.3.3...HEAD
+[2.3.3]: https://github.com/msstc4symfony/metrics-bundle/compare/v2.3.2...v2.3.3
 [2.3.2]: https://github.com/msstc4symfony/metrics-bundle/compare/v2.3.1...v2.3.2
 [2.3.1]: https://github.com/msstc4symfony/metrics-bundle/compare/v2.3.0...v2.3.1
 [2.3.0]: https://github.com/msstc4symfony/metrics-bundle/compare/v2.2.1...v2.3.0

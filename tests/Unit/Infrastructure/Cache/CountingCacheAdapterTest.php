@@ -10,8 +10,10 @@ use Msstc4Symfony\MetricsBundle\Application\Metric\BuiltInMetric;
 use Msstc4Symfony\MetricsBundle\Infrastructure\Cache\CountingCacheAdapter;
 use Msstc4Symfony\MetricsBundle\Test\Support\Cache\ContractsPool;
 use Msstc4Symfony\MetricsBundle\Test\Support\Cache\PruneableContractsPool;
+use Msstc4Symfony\MetricsBundle\Test\Support\Cache\ShutdownContractsPool;
 use Msstc4Symfony\MetricsBundle\Test\Support\RecordingMetricRecorder;
 use Override;
+use PHPUnit\Framework\Attributes\RequiresMethod;
 use PHPUnit\Framework\TestCase;
 use Psr\Cache\CacheItemInterface;
 use RuntimeException;
@@ -21,6 +23,7 @@ use Symfony\Component\Cache\Adapter\TagAwareAdapter;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Contracts\Cache\NamespacedPoolInterface;
+use Symfony\Contracts\Service\ShutdownInterface;
 
 final class CountingCacheAdapterTest extends TestCase
 {
@@ -211,6 +214,31 @@ final class CountingCacheAdapterTest extends TestCase
         $this->pool->reset();
 
         self::assertFalse($this->inner->hasItem('a'));
+    }
+
+    public function testAPoolWithoutTheShutdownFlagIsResetPlainlyOnShutdown(): void
+    {
+        $this->inner->save($this->inner->getItem('a')->set(1));
+
+        $this->pool->reset(true);
+
+        self::assertFalse($this->inner->hasItem('a'));
+    }
+
+    #[RequiresMethod(ShutdownInterface::class, 'reset')]
+    public function testResetPassesTheShutdownFlagToAPoolThatTakesIt(): void
+    {
+        $flags = [];
+        $inner = self::createStub(ShutdownContractsPool::class);
+        $inner->method('reset')->willReturnCallback(static function (bool $shutdown = false) use (&$flags): void {
+            $flags[] = $shutdown;
+        });
+        $pool = new CountingCacheAdapter($inner, 'app.users', $this->collector);
+
+        $pool->reset();
+        $pool->reset(true);
+
+        self::assertSame([false, true], $flags);
     }
 
     public function testASubNamespaceIsCountedUnderTheSamePool(): void

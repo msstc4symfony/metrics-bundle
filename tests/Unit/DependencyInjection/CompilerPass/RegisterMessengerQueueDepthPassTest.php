@@ -11,6 +11,7 @@ use Msstc4Symfony\MetricsBundle\DependencyInjection\CompilerPass\RegisterMesseng
 use Msstc4Symfony\MetricsBundle\Infrastructure\Messenger\MessengerQueueDepthReader;
 use Msstc4Symfony\MetricsBundle\Presentation\EventListener\MessengerQueueDepthListener;
 use Msstc4Symfony\MetricsBundle\Test\Support\Messenger\CountableReceiver;
+use Msstc4Symfony\MetricsBundle\Test\Support\Messenger\UncountableReceiver;
 use PHPUnit\Framework\Attributes\RequiresMethod;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\Argument\ServiceClosureArgument;
@@ -18,7 +19,6 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Messenger\Event\WorkerRunningEvent;
-use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 use Symfony\Component\Messenger\Transport\Receiver\MessageCountAwareInterface;
 
 #[RequiresMethod(MessageCountAwareInterface::class, 'getMessageCount')]
@@ -85,22 +85,22 @@ final class RegisterMessengerQueueDepthPassTest extends TestCase
     public function testAReceiverOfAClassThatCannotCountIsLeftOut(): void
     {
         $container = $this->container(true, []);
-        $container->register('app.memory', InMemoryTransport::class)->addTag('messenger.receiver', ['alias' => 'memory']);
+        $container->register('app.uncountable', UncountableReceiver::class)->addTag('messenger.receiver', ['alias' => 'uncountable']);
 
         (new RegisterMessengerQueueDepthPass())->process($container);
 
         $transports = $container->getDefinition(MessengerQueueDepthListener::class)->getArgument('$transports');
         self::assertIsArray($transports);
-        self::assertNotContains('memory', $transports);
+        self::assertNotContains('uncountable', $transports);
     }
 
     public function testListingAReceiverOfAClassThatCannotCountIsAnError(): void
     {
-        $container = $this->container(true, ['memory']);
-        $container->register('app.memory', InMemoryTransport::class)->addTag('messenger.receiver', ['alias' => 'memory']);
+        $container = $this->container(true, ['uncountable']);
+        $container->register('app.uncountable', UncountableReceiver::class)->addTag('messenger.receiver', ['alias' => 'uncountable']);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Messenger transport "memory" listed in msstc4symfony_metrics.messenger.queue_depth.transports cannot count its messages: ' . InMemoryTransport::class . ' does not implement ' . MessageCountAwareInterface::class . '.');
+        $this->expectExceptionMessage('Messenger transport "uncountable" listed in msstc4symfony_metrics.messenger.queue_depth.transports cannot count its messages: ' . UncountableReceiver::class . ' does not implement ' . MessageCountAwareInterface::class . '.');
 
         (new RegisterMessengerQueueDepthPass())->process($container);
     }
@@ -137,7 +137,7 @@ final class RegisterMessengerQueueDepthPassTest extends TestCase
         $container->setParameter(RegisterMessengerQueueDepthPass::ENABLED_PARAMETER, true);
         $container->setParameter(RegisterMessengerQueueDepthPass::TRANSPORTS_PARAMETER, []);
         $container->register('messenger.receiver_locator', ServiceLocator::class)->addArgument([]);
-        $container->register('app.memory', InMemoryTransport::class)->addTag('messenger.receiver', ['alias' => 'memory']);
+        $container->register('app.uncountable', UncountableReceiver::class)->addTag('messenger.receiver', ['alias' => 'uncountable']);
 
         (new RegisterMessengerQueueDepthPass())->process($container);
 

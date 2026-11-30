@@ -16,6 +16,7 @@ use Symfony\Contracts\Cache\CallbackInterface;
 use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Contracts\Cache\NamespacedPoolInterface;
 use Symfony\Contracts\Service\ResetInterface;
+use Symfony\Contracts\Service\ShutdownInterface;
 use Throwable;
 
 /**
@@ -169,10 +170,15 @@ trait CountsCacheLookups
         return $this->pool instanceof PruneableInterface && $this->pool->prune();
     }
 
+    /**
+     * Passes Symfony 8.2's shutdown flag on, as TraceableAdapter does, so a Redis pool still closes its connection.
+     */
     #[Override]
-    public function reset(): void
+    public function reset(/* bool $shutdown = false */): void
     {
-        if ($this->pool instanceof ResetInterface) {
+        if ($this->pool instanceof ShutdownInterface) {
+            $this->pool->reset(\func_num_args() > 0 && \func_get_arg(0) === true);
+        } elseif ($this->pool instanceof ResetInterface) {
             $this->pool->reset();
         }
     }
