@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "efa054458d5118cdba392f623f8fee63",
+    "content-hash": "18608d37250cda4a3fa29ebcfd128e8b",
     "packages": [
         {
             "name": "monolog/monolog",
@@ -8512,7 +8512,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-19T10:31:11+00:00"
+            "time": "2026-11-19T10:31:11+00:00",
+            "published-time": "2026-11-19T10:31:27+00:00"
         },
         {
             "name": "phpstan/phpstan-beberlei-assert",
@@ -14396,5 +14397,5 @@
     "platform-overrides": {
         "ext-mongodb": "2.5.2"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
