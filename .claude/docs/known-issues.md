@@ -922,3 +922,9 @@ Rector их не трогает (проверено `rector -n`). Тесты п�
   without `reset()` fatals on shutdown.
 - Local check against 8.2 needs the CI cell recipe: `composer remove --dev roave/backward-compatibility-check deptrac/deptrac
   infection/infection` first (the BC checker pins `symfony/console ^7.4`), then pin `symfony/*:8.2.*`.
+
+## msstc4php/phpstan-rules (2026-12-04 UTC)
+
+- `Psr\Container\ContainerInterface` is forbidden outside `src/DependencyInjection/**` (service locator rule). A keyed
+  locator built with `ServiceLocatorTagPass::register()` is typed `Symfony\Contracts\Service\ServiceProviderInterface<T>`
+  instead: the `ServiceLocator` satisfies it, the full container does not. `symfony/service-contracts` is a direct require.

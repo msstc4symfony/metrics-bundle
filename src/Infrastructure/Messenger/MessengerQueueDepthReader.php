@@ -6,8 +6,9 @@ namespace Msstc4Symfony\MetricsBundle\Infrastructure\Messenger;
 
 use Msstc4Symfony\MetricsBundle\Application\Port\QueueDepthReaderInterface;
 use Override;
-use Psr\Container\ContainerInterface;
 use Symfony\Component\Messenger\Transport\Receiver\MessageCountAwareInterface;
+use Symfony\Component\Messenger\Transport\Receiver\ReceiverInterface;
+use Symfony\Contracts\Service\ServiceProviderInterface;
 
 /**
  * @internal registered by RegisterMessengerQueueDepthPass
@@ -15,10 +16,10 @@ use Symfony\Component\Messenger\Transport\Receiver\MessageCountAwareInterface;
 final readonly class MessengerQueueDepthReader implements QueueDepthReaderInterface
 {
     /**
-     * @param ContainerInterface $receivers Messenger receivers by transport name
+     * @param ServiceProviderInterface<ReceiverInterface> $receivers Messenger receivers by transport name
      */
     public function __construct(
-        private ContainerInterface $receivers,
+        private ServiceProviderInterface $receivers,
     ) {
     }
 
