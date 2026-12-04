@@ -51,7 +51,6 @@
     "phpstan/phpstan-strict-rules": "^2.0",
     "phpstan/phpstan-symfony": "^2.0",
     "phpunit/phpunit": ">=11.4",
-    "roave/security-advisories": "dev-latest",
     "rector/rector": "^2.1",
     "spaze/phpstan-disallowed-calls": "^v4.0"
   },
