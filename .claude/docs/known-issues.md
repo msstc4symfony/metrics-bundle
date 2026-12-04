@@ -911,3 +911,14 @@ Rector их не трогает (проверено `rector -n`). Тесты п�
 
 - PHP 8.6 deprecates `spl_object_hash()` (use `spl_object_id()`) and class constants named `NAMESPACE` (any case); the
   matrix of bundle-standard 4.3.0 runs 8.6, where a deprecation fails PHPUnit.
+
+## Symfony 8.2 (2026-11-30 UTC)
+
+- `InMemoryTransport` implements `MessageCountAwareInterface` since 8.2: it is no longer the "cannot count" example.
+  Tests use `Test\Support\Messenger\UncountableReceiver`; `QueueDepthKernel` tags one as transport `async`.
+- Kernel shutdown resets cache pools with `reset(true)` (`kernel.reset` tag `on_shutdown: flag`,
+  `Symfony\Contracts\Service\ShutdownInterface`, service-contracts 3.8.1+). `CountsCacheLookups::reset()` passes the flag
+  on to a `ShutdownInterface` pool (Redis closes its connection), else calls plain `reset()`. A cache-pool decorator
+  without `reset()` fatals on shutdown.
+- Local check against 8.2 needs the CI cell recipe: `composer remove --dev roave/backward-compatibility-check deptrac/deptrac
+  infection/infection` first (the BC checker pins `symfony/console ^7.4`), then pin `symfony/*:8.2.*`.
