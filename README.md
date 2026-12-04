@@ -43,12 +43,7 @@ to `AUTH` from 2.13). The lowest declared versions are tested in CI (`--prefer-l
 
 ## Installation
 
-The packages are not on Packagist yet, so register the GitHub repositories of the bundle and of the SQL labeller it
-uses first:
-
 ```sh
-composer config repositories.msstc4symfony-sql-labeller vcs https://github.com/msstc4symfony/sql-labeller
-composer config repositories.msstc4symfony-metrics vcs https://github.com/msstc4symfony/metrics-bundle
 composer require msstc4symfony/metrics-bundle
 ```
 

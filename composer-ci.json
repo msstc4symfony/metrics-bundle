@@ -100,11 +100,5 @@
       "allow-contrib": false,
       "require": "^7.4|^8.0"
     }
-  },
-  "repositories": [
-    {
-      "type": "vcs",
-      "url": "https://github.com/msstc4symfony/sql-labeller"
-    }
-  ]
+  }
 }
