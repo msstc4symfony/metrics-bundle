@@ -67,7 +67,7 @@ PHPUnit параллельно, а `setUp()` чистит каталог.
 
 `/tmp` (tmpfs) в песочнице кончается по инодам — копию держать в `var/work/` бандла (в `.gitignore`),
 `TMPDIR` и `COMPOSER_CACHE_DIR` туда же. Шаги как в CI: `composer remove --dev --no-update` для
-`roave/backward-compatibility-check` и `deptrac/deptrac`, `composer require --no-update
+`deptrac/deptrac` (roave BC check с bundle-standard 4.6.0 в манифесте нет), `composer require --no-update
 <symfony/*>:7.4.*` для `framework-bundle`, `console`, `http-kernel`, `dependency-injection`,
 `config` и всех `symfony/*` из манифеста (кроме contracts/monolog-bundle/polyfill), затем
 `COMPOSER=composer-ci.json composer update --prefer-lowest --prefer-stable`. Перед `make check` копию
